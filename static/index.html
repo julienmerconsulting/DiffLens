@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>DiffLens</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0b1220;color:#e2e8f0;min-height:100vh}
+.hdr{background:#0f1a2e;border-bottom:1px solid #1e293b;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.hdr h1{font-size:22px;color:#10B981;font-weight:700;letter-spacing:1px}
+.hdr span{font-size:13px;color:#94a3b8}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+.tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid #1e293b}
+.tab{padding:10px 20px;font-size:14px;color:#94a3b8;cursor:pointer;border-bottom:2px solid transparent}
+.tab.on{color:#10B981;border-bottom-color:#10B981}
+.uz{display:flex;gap:16px;margin-bottom:20px}
+.db{flex:1;border:2px dashed #1e293b;border-radius:10px;padding:36px 16px;text-align:center;cursor:pointer;background:#0f1a2e;position:relative;transition:.2s}
+.db:hover,.db.dg{border-color:#10B981}.db.ok{border-color:#10B981;border-style:solid}
+.db h3{color:#94a3b8;font-size:14px}.db p{color:#64748b;font-size:12px}
+.db img{max-width:100%;max-height:180px;margin-top:10px;border-radius:6px}
+.db input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ctl{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+.ctl input[type=text]{background:#0f1a2e;border:1px solid #1e293b;color:#e2e8f0;padding:8px 12px;border-radius:6px;font-size:14px;flex:1;max-width:400px}
+.btn{padding:10px 20px;border-radius:8px;border:none;font-size:14px;font-weight:600;cursor:pointer}
+.bp{background:#10B981;color:#fff}.bp:disabled{opacity:.4;cursor:not-allowed}
+.bd{background:#ef4444;color:#fff;padding:5px 10px;font-size:12px;border-radius:6px;border:none;cursor:pointer}
+.ld{display:none;text-align:center;padding:40px}.ld.on{display:block}
+.sp{width:36px;height:36px;border:4px solid #1e293b;border-top-color:#10B981;border-radius:50%;animation:s .8s linear infinite;margin:0 auto 10px}
+@keyframes s{to{transform:rotate(360deg)}}
+.res{display:none}.res.on{display:block}
+.sc{display:flex;gap:14px;margin-bottom:20px}
+.sb{background:#0f1a2e;border:1px solid #1e293b;border-radius:10px;padding:16px;text-align:center;flex:1}
+.sb .v{font-size:32px;font-weight:700}.sb .l{font-size:11px;color:#94a3b8;margin-top:2px}
+.sg .v{color:#10B981}.so .v{color:#f59e0b}.sr .v{color:#ef4444}
+.bg{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.bg-c{background:#ef444433;color:#ef4444}.bg-w{background:#f59e0b33;color:#f59e0b}.bg-i{background:#64748b33;color:#94a3b8}
+.sbs{display:flex;gap:10px;margin-bottom:20px}
+.ip{flex:1;background:#0f1a2e;border:1px solid #1e293b;border-radius:10px;overflow:hidden}
+.ip h4{padding:8px 12px;font-size:13px;color:#94a3b8;border-bottom:1px solid #1e293b}.ip img{width:100%;display:block}
+table{width:100%;border-collapse:collapse;margin-bottom:20px}
+th{text-align:left;padding:8px 12px;font-size:12px;color:#94a3b8;border-bottom:1px solid #1e293b;background:#0f1a2e}
+td{padding:8px 12px;font-size:13px;border-bottom:1px solid #1e293b11}
+tr.critical{background:#ef444411}tr.warning{background:#f59e0b11}
+.st{font-size:15px;font-weight:600;margin-bottom:10px}
+.hp{background:#0f1a2e;border:1px solid #1e293b;border-radius:10px;padding:14px;margin-top:20px}
+.hi{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e293b11;cursor:pointer}
+.hi:hover{background:#1e293b22}.hi:last-child{border:none}
+.hi .m{flex:1}.hi .m .n{font-size:14px;font-weight:500}.hi .m .d{font-size:11px;color:#64748b}
+.hi .ss{display:flex;gap:6px;align-items:center}
+.cc{background:#0f1a2e;border:1px solid #1e293b;border-radius:10px;padding:14px;margin-top:20px;max-height:220px}
+.em{text-align:center;color:#64748b;padding:30px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="hdr"><h1>DiffLens</h1><span id="sb"></span></div>
+<div class="wrap">
+<div class="tabs">
+  <div class="tab on" data-t="cmp" onclick="stab('cmp')">Comparer</div>
+  <div class="tab" data-t="hist" onclick="stab('hist')">Historique</div>
+</div>
+<div id="tCmp">
+  <div class="uz">
+    <div class="db" id="dB"><h3>Before</h3><p>Glisser-deposer ou cliquer</p><input type="file" accept="image/*" onchange="sf(this,'b')"></div>
+    <div class="db" id="dA"><h3>After</h3><p>Glisser-deposer ou cliquer</p><input type="file" accept="image/*" onchange="sf(this,'a')"></div>
+  </div>
+  <div class="ctl">
+    <input type="text" id="lbl" placeholder="Label (optionnel)">
+    <button class="btn bp" id="btnC" disabled onclick="run()">Comparer</button>
+  </div>
+  <div class="ld" id="ld"><div class="sp"></div><p>Analyse en cours (5 couches)...</p></div>
+  <div class="res" id="res"></div>
+</div>
+<div id="tHist" style="display:none">
+  <div class="cc"><canvas id="tc" height="70"></canvas></div>
+  <div class="hp" id="hP"><div class="em">Aucune comparaison</div></div>
+</div>
+</div>
+<script>
+let fB=null,fA=null,chart=null;
+['dB','dA'].forEach(id=>{const b=document.getElementById(id),s=id==='dB'?'b':'a';
+  b.addEventListener('dragover',e=>{e.preventDefault();b.classList.add('dg')});
+  b.addEventListener('dragleave',()=>b.classList.remove('dg'));
+  b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('dg');if(e.dataTransfer.files.length)fl(e.dataTransfer.files[0],s)})});
+function sf(i,s){if(i.files.length)fl(i.files[0],s)}
+function fl(f,s){
+  if(s==='b')fB=f;else fA=f;
+  const b=document.getElementById(s==='b'?'dB':'dA');b.classList.add('ok');
+  let img=b.querySelector('img');if(!img){img=document.createElement('img');b.appendChild(img)}
+  img.src=URL.createObjectURL(f);b.querySelector('p').textContent=f.name;
+  document.getElementById('btnC').disabled=!(fB&&fA)}
+async function run(){
+  const fd=new FormData();fd.append('image_before',fB);fd.append('image_after',fA);fd.append('label',document.getElementById('lbl').value);
+  document.getElementById('ld').classList.add('on');document.getElementById('res').classList.remove('on');
+  try{const r=await fetch('/api/compare',{method:'POST',body:fd});if(!r.ok)throw new Error(await r.text());show(await r.json())}
+  catch(e){document.getElementById('res').innerHTML=`<div class="em">Erreur: ${e.message}</div>`;document.getElementById('res').classList.add('on')}
+  finally{document.getElementById('ld').classList.remove('on')}}
+function show(r){
+  const s=r.summary,sc=s.ssim_global>.95?'sg':s.ssim_global>.8?'so':'sr',pct=(s.ssim_global*100).toFixed(1);
+  const all=[...(r.layers.text||[]).map(c=>({...c,ly:'Texte'})),...(r.layers.structure||[]).map(c=>({...c,ly:'Structure'})),
+    ...(r.layers.color||[]).map(c=>({...c,ly:'Couleur'})),...(r.layers.shapes||[]).map(c=>({...c,ly:'Forme'}))]
+    .sort((a,b)=>{const o={critical:0,warning:1,info:2};return(o[a.severity]||2)-(o[b.severity]||2)});
+  let rows='';all.forEach(c=>{const p=c.position?`[${c.position}]`:'-',bf=c.before||c.description||'-',af=c.after||(c.match_score!==undefined?'score:'+c.match_score:'-');
+    rows+=`<tr class="${c.severity}"><td><span class="bg bg-${c.severity[0]}">${c.severity}</span></td><td>${c.ly}</td><td>${c.type}</td><td>${p}</td><td>${bf}</td><td>${af}</td></tr>`});
+  const si=r.layers.ssim||{};
+  document.getElementById('res').innerHTML=`
+    <div class="sc"><div class="sb ${sc}"><div class="v">${pct}%</div><div class="l">SSIM Global</div></div>
+    <div class="sb"><div class="v">${s.total_changes}</div><div class="l">Changements</div></div>
+    <div class="sb sr"><div class="v">${s.critical}</div><div class="l">Critical</div></div>
+    <div class="sb so"><div class="v">${s.warning}</div><div class="l">Warning</div></div>
+    <div class="sb"><div class="v">${s.info}</div><div class="l">Info</div></div>
+    <div class="sb"><div class="v">${(si.stability_percent||0).toFixed(1)}%</div><div class="l">Zones stables</div></div></div>
+    <h3 class="st">Vue cote a cote</h3>
+    <div class="sbs"><div class="ip"><h4>Before</h4><img src="${r.images.before}"></div>
+    <div class="ip"><h4>After</h4><img src="${r.images.after}"></div>
+    <div class="ip"><h4>Heatmap SSIM</h4><img src="/api/report/${r.id}/heatmap"></div></div>
+    <h3 class="st">Changements (${s.total_changes})</h3>
+    ${all.length?`<table><thead><tr><th>Sev.</th><th>Couche</th><th>Type</th><th>Position</th><th>Before</th><th>After</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="em">Aucun changement</div>'}`;
+  document.getElementById('res').classList.add('on');lh()}
+function stab(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t===t));
+  document.getElementById('tCmp').style.display=t==='cmp'?'':'none';
+  document.getElementById('tHist').style.display=t==='hist'?'':'none';if(t==='hist')lh()}
+async function lh(){try{const r=await(await fetch('/api/history')).json(),p=document.getElementById('hP');
+  if(!r.length){p.innerHTML='<div class="em">Aucune comparaison</div>';return}
+  p.innerHTML=r.map(h=>`<div class="hi" onclick="vr('${h.id}')"><div class="m"><div class="n">${h.label||h.id}</div><div class="d">${h.timestamp}</div></div>
+    <div class="ss"><span class="bg bg-c">${h.critical_count}C</span><span class="bg bg-w">${h.warning_count}W</span>
+    <span style="color:${h.ssim_global>.95?'#10B981':h.ssim_global>.8?'#f59e0b':'#ef4444'}">${(h.ssim_global*100).toFixed(1)}%</span>
+    <button class="bd" onclick="event.stopPropagation();dr('${h.id}')">Suppr</button></div></div>`).join('');
+  uc(r.slice().reverse())}catch(e){}}
+async function vr(id){try{const r=await(await fetch(`/api/report/${id}`)).json();stab('cmp');show(r)}catch(e){}}
+async function dr(id){try{await fetch(`/api/report/${id}`,{method:'DELETE'});lh()}catch(e){}}
+function uc(d){const ctx=document.getElementById('tc').getContext('2d');if(chart)chart.destroy();
+  chart=new Chart(ctx,{type:'line',data:{labels:d.map(x=>x.timestamp?x.timestamp.slice(5,16):x.id),
+    datasets:[{label:'SSIM %',data:d.map(x=>(x.ssim_global*100).toFixed(1)),borderColor:'#10B981',backgroundColor:'#10B98133',fill:true,tension:.3,pointRadius:3,pointBackgroundColor:'#10B981'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8'}}},
+      scales:{x:{ticks:{color:'#64748b',maxRotation:45},grid:{color:'#1e293b'}},y:{min:0,max:100,ticks:{color:'#64748b'},grid:{color:'#1e293b'}}}}})}
+fetch('/api/stats').then(r=>r.json()).then(s=>{if(s.total_comparisons>0)document.getElementById('sb').textContent=`${s.total_comparisons} comparaison(s) | SSIM moyen: ${(s.average_ssim*100).toFixed(1)}%`}).catch(()=>{});
+</script>
+</body>
+</html>
