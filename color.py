@@ -31,7 +31,11 @@ def detect_color_changes(img_before, img_after, grid_size=8, threshold=0.7):
             cv2.normalize(hb, hb); cv2.normalize(ha, ha)
             corr = cv2.compareHist(hb, ha, cv2.HISTCMP_CORREL)
             if corr < threshold:
+                # Severity basee sur le score de correlation
+                # La couleur seule ne justifie jamais un critical
+                # (les vrais criticals viennent du texte et de la structure)
+                sev = "warning" if corr < 0.5 else "info"
                 changes.append({"type":"COLOR_CHANGED","zone":[r,c],"position":[x1,y1],
                     "correlation":round(corr,4),"description":_describe_shift(img_before[y1:y2,x1:x2],img_after[y1:y2,x1:x2]),
-                    "severity":"critical" if corr<0.4 else "warning"})
+                    "severity":sev})
     return changes

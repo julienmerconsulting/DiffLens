@@ -84,11 +84,14 @@ let fB=null,fA=null,chart=null;
   b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('dg');if(e.dataTransfer.files.length)fl(e.dataTransfer.files[0],s)})});
 function sf(i,s){if(i.files.length)fl(i.files[0],s)}
 function fl(f,s){
-  if(s==='b')fB=f;else fA=f;
-  const b=document.getElementById(s==='b'?'dB':'dA');b.classList.add('ok');
-  let img=b.querySelector('img');if(!img){img=document.createElement('img');b.appendChild(img)}
-  img.src=URL.createObjectURL(f);b.querySelector('p').textContent=f.name;
-  document.getElementById('btnC').disabled=!(fB&&fA)}
+  f.arrayBuffer().then(buf=>{
+    const blob=new File([buf],f.name,{type:f.type});
+    if(s==='b')fB=blob;else fA=blob;
+    const b=document.getElementById(s==='b'?'dB':'dA');b.classList.add('ok');
+    let img=b.querySelector('img');if(!img){img=document.createElement('img');b.appendChild(img)}
+    img.src=URL.createObjectURL(blob);b.querySelector('p').textContent=f.name;
+    document.getElementById('btnC').disabled=!(fB&&fA)});
+}
 async function run(){
   const fd=new FormData();fd.append('image_before',fB);fd.append('image_after',fA);fd.append('label',document.getElementById('lbl').value);
   document.getElementById('ld').classList.add('on');document.getElementById('res').classList.remove('on');
